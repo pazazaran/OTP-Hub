@@ -1,0 +1,29 @@
+{
+  "name": "otp-hub",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node.js 22+ Automated OTP Hub combining high-trust disposable email failover, free public SMS numbers, real-time SSE, and intelligent OTP & verification-link extraction",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node --no-warnings=ExperimentalWarning src/index.js",
+    "dev": "node --no-warnings=ExperimentalWarning --watch src/index.js",
+    "test": "node --no-warnings=ExperimentalWarning --test test/unit/*.test.js test/integration/*.test.js",
+    "test:unit": "node --no-warnings=ExperimentalWarning --test test/unit/*.test.js",
+    "test:integration": "node --no-warnings=ExperimentalWarning --test test/integration/*.test.js",
+    "test:e2e": "node --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/e2e/*.test.js"
+  },
+  "keywords": [
+    "otp-hub",
+    "otp",
+    "temp-mail",
+    "temp-sms",
+    "disposable-email",
+    "otp-extractor",
+    "automation",
+    "sse"
+  ],
+  "license": "MIT"
+}

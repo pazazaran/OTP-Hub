@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <defs>
+    <linearGradient id="canvasBg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090b10" />
+      <stop offset="55%" stop-color="#0f1420" />
+      <stop offset="100%" stop-color="#10141f" />
+    </linearGradient>
+    <linearGradient id="emblemStroke" x1="90" y1="90" x2="210" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="55%" stop-color="#06b6d4" />
+      <stop offset="100%" stop-color="#a78bfa" />
+    </linearGradient>
+    <radialGradient id="glowEmerald" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(220 130) scale(360)">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowViolet" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1020 510) scale(400)">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#canvasBg)" />
+  <rect width="1200" height="630" fill="url(#glowEmerald)" />
+  <rect width="1200" height="630" fill="url(#glowViolet)" />
+  <rect x="32" y="32" width="1136" height="566" rx="24" fill="#10141f" fill-opacity="0.72" stroke="#232d42" stroke-width="2" />
+
+  <!-- Brand Emblem -->
+  <rect x="88" y="88" width="96" height="96" rx="22" fill="#141a28" stroke="url(#emblemStroke)" stroke-width="3" />
+  <rect x="108" y="114" width="56" height="42" rx="7" fill="#090b10" stroke="#10b981" stroke-width="4" />
+  <path d="M111 119L136 136L161 119" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M140 130L131 143H138L135 154L146 140H139L140 130Z" fill="#06b6d4" />
+
+  <!-- Status Pill -->
+  <rect x="212" y="92" width="322" height="36" rx="18" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.45" />
+  <circle cx="234" cy="110" r="5" fill="#10b981" />
+  <text x="250" y="116" fill="#6ee7b7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="700">100% FREE · ZERO DEPENDENCIES</text>
+
+  <!-- Title & Subtitle -->
+  <text x="212" y="182" fill="#eef2ff" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="56" font-weight="800" letter-spacing="-1">OTP Hub</text>
+  <text x="88" y="252" fill="#94a3b8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="500">High-Trust Disposable Email + Free Public SMS OTP Center</text>
+  <text x="88" y="294" fill="#8a9bb3" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="21">Isolated visitor sessions, automatic provider failover, instant OTP extraction &amp; REST /wait API.</text>
+
+  <!-- Feature Cards -->
+  <rect x="88" y="346" width="496" height="92" rx="14" fill="#161c2b" stroke="#232d42" stroke-width="1.5" />
+  <circle cx="122" cy="392" r="8" fill="#10b981" />
+  <text x="146" y="385" fill="#eef2ff" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">7 Email Providers · 39+ Domains</text>
+  <text x="146" y="415" fill="#8a9bb3" font-family="'JetBrains Mono', Consolas, monospace" font-size="16">Auto circuit-breaker &amp; domain diversity</text>
+
+  <rect x="616" y="346" width="496" height="92" rx="14" fill="#161c2b" stroke="#232d42" stroke-width="1.5" />
+  <circle cx="650" cy="392" r="8" fill="#a78bfa" />
+  <text x="674" y="385" fill="#eef2ff" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">7 SMS Providers · 500+ Numbers</text>
+  <text x="674" y="415" fill="#8a9bb3" font-family="'JetBrains Mono', Consolas, monospace" font-size="16">US, CA, UK, NL, FI, DE &amp; multi-pool failover</text>
+
+  <rect x="88" y="460" width="496" height="92" rx="14" fill="#161c2b" stroke="#232d42" stroke-width="1.5" />
+  <circle cx="122" cy="506" r="8" fill="#06b6d4" />
+  <text x="146" y="499" fill="#eef2ff" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">Paired Mail + SMS Identities</text>
+  <text x="146" y="529" fill="#8a9bb3" font-family="'JetBrains Mono', Consolas, monospace" font-size="16">One-click swap, unified feed &amp; OTP spotlight</text>
+
+  <rect x="616" y="460" width="496" height="92" rx="14" fill="#161c2b" stroke="#232d42" stroke-width="1.5" />
+  <circle cx="650" cy="506" r="8" fill="#10b981" />
+  <text x="674" y="499" fill="#eef2ff" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700">Live SSE &amp; REST /wait API</text>
+  <text x="674" y="529" fill="#8a9bb3" font-family="'JetBrains Mono', Consolas, monospace" font-size="16">Zero-dependency Node.js + SQLite runtime</text>
+</svg>

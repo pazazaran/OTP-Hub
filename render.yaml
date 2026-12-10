@@ -1,0 +1,39 @@
+# Render Blueprint for OTP Hub (100% Free Tier)
+#
+# Important Render Free Plan Notes:
+# 1. Idle spin-down: Free web services sleep after 15 minutes of inactivity and
+#    experience a ~30-60s cold start on the next request.
+# 2. Ephemeral storage: Render's free tier does not include persistent disks.
+#    /app/data/otp-hub.sqlite resets on every redeploy, restart, or spin-down.
+# 3. For $0/month persistent SQLite storage with zero sleep, self-host with
+#    Docker + a persistent volume behind Cloudflare Tunnel (see docs/HOSTING.md).
+
+services:
+  - type: web
+    name: otp-hub
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "10000"
+      - key: DB_PATH
+        value: /app/data/otp-hub.sqlite
+      - key: TRUST_PROXY
+        value: "true"
+      - key: PROXY_MODE
+        value: xff
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TEMPMAIL_LOL_API_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false

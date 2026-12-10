@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OTP Hub — Automated Disposable Email &amp; Free SMS OTP Center</title>
+  <meta name="description" content="100% free disposable email and public SMS OTP hub. Mint paired temporary email inboxes and live virtual SMS numbers with instant OTP extraction, real-time SSE, and automation APIs." />
+  <meta name="theme-color" content="#090b10" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" href="/favicon.ico" />
+  <meta property="og:title" content="OTP Hub — Free Disposable Email &amp; SMS OTP Center" />
+  <meta property="og:description" content="Mint high-trust disposable email inboxes and 100% free public SMS numbers in paired identities with instant OTP/link extraction and real-time SSE." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="OTP Hub" />
+  <meta property="og:image" content="/og-card.svg" />
+  <meta property="og:image:type" content="image/svg+xml" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="OTP Hub — Free Disposable Email &amp; SMS OTP Center" />
+  <meta name="twitter:description" content="100% free disposable email + public SMS OTP hub with paired identities, automatic failover, and live SSE streaming." />
+  <meta name="twitter:image" content="/og-card.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+            <path d="m2 7 10 6 10-6"></path>
+            <path d="M13 13l-2 4h3l-1 4" class="bolt"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>OTP Hub</h1>
+          <span class="brand-sub">100% Free Disposable Email + Public SMS OTP Pairs</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="mode-switch" role="group" aria-label="Channel view mode">
+          <button class="mode-btn active" data-mode="all" type="button" aria-pressed="true">Unified</button>
+          <button class="mode-btn" data-mode="pairs" type="button" aria-pressed="false">Pairs</button>
+          <button class="mode-btn" data-mode="mail" type="button" aria-pressed="false">Temp-Mail</button>
+          <button class="mode-btn" data-mode="sms" type="button" aria-pressed="false">Temp-SMS</button>
+        </div>
+
+        <div id="sseBadge" class="sse-badge connecting" role="status" aria-live="polite" aria-atomic="true" title="Real-time Server-Sent Events connection">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="sseStatusText">Connecting...</span>
+        </div>
+
+        <div class="kpi-group">
+          <div class="kpi-pill kpi-pair">
+            <span class="kpi-label">Pairs</span>
+            <strong id="kpiPairs" class="kpi-val">0</strong>
+          </div>
+          <div class="kpi-pill">
+            <span class="kpi-label">Mail</span>
+            <strong id="kpiActiveInboxes" class="kpi-val">0</strong>
+          </div>
+          <div class="kpi-pill kpi-sms">
+            <span class="kpi-label">SMS</span>
+            <strong id="kpiActiveSms" class="kpi-val">0</strong>
+          </div>
+          <div class="kpi-pill kpi-otp">
+            <span class="kpi-label">OTPs</span>
+            <strong id="kpiOtpMessages" class="kpi-val">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnQuickPair" class="btn btn-violet" type="button" title="Mint a High-Trust Email + Free SMS Pair immediately (P)">
+          <span>+ Quick Pair</span>
+        </button>
+        <button id="btnQuickMint" class="btn btn-primary" type="button" title="Create instant Mail inbox or Claim Free SMS">
+          <span>+ Mint Mail</span>
+        </button>
+        <button id="btnPollAll" class="btn btn-secondary" type="button" title="Poll all active Mail &amp; SMS channels now (R)">
+          <span>Poll All</span>
+        </button>
+        <button id="btnToggleDrawer" class="btn btn-secondary" type="button" aria-expanded="false" aria-controls="apiDrawer" aria-haspopup="dialog" title="Open Automation REST API &amp; Extractor Lab">
+          <span>API &amp; Lab</span>
+        </button>
+        <button id="btnCmdk" class="btn btn-ghost btn-sm" type="button" aria-expanded="false" aria-controls="cmdkBackdrop" aria-haspopup="dialog" title="Command Palette (Ctrl+K)" aria-label="Command Palette">
+          <kbd>Ctrl+K</kbd>
+        </button>
+        <button id="btnThemeToggle" class="btn btn-ghost icon-btn" type="button" aria-pressed="false" title="Toggle Dark / Light Theme" aria-label="Toggle color theme">
+          <span id="themeIcon" aria-hidden="true">☀</span>
+        </button>
+        <button id="btnSettings" class="btn btn-ghost icon-btn" type="button" aria-expanded="false" aria-controls="settingsBackdrop" aria-haspopup="dialog" title="Hub Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <main class="workspace">
+      <!-- Column 1: Action Card, Paired Identities & Channels -->
+      <aside class="pane pane-inboxes" aria-label="Identity Generator and Channels">
+        <div id="actionCard" class="mint-card">
+          <div class="action-tabs-head">
+            <div class="action-tabs" role="tablist" aria-label="Channel creation mode">
+              <button id="tabActionPair" class="action-tab active" data-action-tab="pair" type="button" role="tab" aria-selected="true" aria-controls="pairForm">Pair Both</button>
+              <button id="tabActionMail" class="action-tab" data-action-tab="mail" type="button" role="tab" aria-selected="false" aria-controls="mintForm">Mail</button>
+              <button id="tabActionSms" class="action-tab" data-action-tab="sms" type="button" role="tab" aria-selected="false" aria-controls="smsClaimForm">Free SMS</button>
+            </div>
+            <span class="kbd-hint" title="Press N to focus, P for quick pair">P</span>
+          </div>
+
+          <div id="poolCapacityBadge" class="pool-capacity-bar" role="status" aria-live="polite">
+            Warming live email domains &amp; free SMS pool...
+          </div>
+
+          <!-- Pair Both Form (Default) -->
+          <form id="pairForm" class="action-panel" role="tabpanel" aria-labelledby="tabActionPair" aria-hidden="false">
+            <div class="mint-grid">
+              <label class="field">
+                <span>Mail Prefix</span>
+                <input id="pairMailPrefix" name="mailPrefix" type="text" placeholder="auto human handle" autocomplete="off" />
+              </label>
+
+              <label class="field">
+                <span>SMS Country</span>
+                <select id="pairSmsCountry" name="smsCountry">
+                  <option value="">Any Country</option>
+                  <option value="US">US (+1)</option>
+                  <option value="CA">CA (+1)</option>
+                  <option value="UK">UK (+44)</option>
+                  <option value="NL">NL (+31)</option>
+                  <option value="FI">FI (+358)</option>
+                  <option value="BE">BE (+32)</option>
+                  <option value="RO">RO (+40)</option>
+                  <option value="ES">ES (+34)</option>
+                  <option value="DE">DE (+49)</option>
+                  <option value="FR">FR (+33)</option>
+                  <option value="SE">SE (+46)</option>
+                  <option value="AU">AU (+61)</option>
+                  <option value="PL">PL (+48)</option>
+                  <option value="HK">HK (+852)</option>
+                  <option value="MY">MY (+60)</option>
+                  <option value="PH">PH (+63)</option>
+                  <option value="ID">ID (+62)</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Shared Pair Label</span>
+              <input id="pairLabel" name="label" type="text" placeholder="e.g. Signup Identity #1" autocomplete="off" />
+            </label>
+
+            <button id="btnCreatePair" type="submit" class="btn btn-violet btn-full">
+              Mint Mail + Free SMS Pair
+            </button>
+          </form>
+
+          <!-- Mail Form -->
+          <form id="mintForm" class="action-panel hidden" role="tabpanel" aria-labelledby="tabActionMail" aria-hidden="true">
+            <div class="mint-grid">
+              <label class="field">
+                <span>Provider</span>
+                <select id="mintProvider" name="provider">
+                  <option value="auto">Auto (High-Trust Pool)</option>
+                  <option value="tempmail_io">Temp-Mail.io</option>
+                  <option value="mailtm">Mail.tm</option>
+                  <option value="tempmail_plus">TempMail.plus</option>
+                  <option value="inboxes">Inboxes.com</option>
+                  <option value="guerrillamail">Guerrilla Mail</option>
+                  <option value="maildrop">Maildrop.cc</option>
+                  <option value="tempmail_lol">TempMail.lol</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>TTL</span>
+                <select id="mintTtl" name="ttlMinutes">
+                  <option value="15">15 min</option>
+                  <option value="60" selected>60 min</option>
+                  <option value="360">6 hours</option>
+                  <option value="1440">24 hours</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Domain (optional)</span>
+              <select id="mintDomain" name="domain">
+                <option value="">Auto (Best Clean Domain)</option>
+              </select>
+            </label>
+
+            <div class="mint-grid">
+              <label class="field">
+                <span>Prefix (optional)</span>
+                <input id="mintPrefix" name="prefix" type="text" placeholder="auto human handle" autocomplete="off" />
+              </label>
+
+              <label class="field">
+                <span>Label (optional)</span>
+                <input id="mintLabel" name="label" type="text" placeholder="e.g. GitHub QA" autocomplete="off" />
+              </label>
+            </div>
+
+            <button id="btnCreateInbox" type="submit" class="btn btn-primary btn-full">
+              Create Live Inbox
+            </button>
+          </form>
+
+          <!-- Free SMS Form -->
+          <form id="smsClaimForm" class="action-panel hidden" role="tabpanel" aria-labelledby="tabActionSms" aria-hidden="true">
+            <div class="mint-grid">
+              <label class="field">
+                <span>Free SMS Provider</span>
+                <select id="smsProvider" name="provider">
+                  <option value="auto">Auto (High-Trust First)</option>
+                  <option value="receivesmsco">ReceiveSMS.co (High Trust)</option>
+                  <option value="mytempsms">MyTempSMS (High Trust)</option>
+                  <option value="receivesmsfree">Receive-SMS-Free (High Trust)</option>
+                  <option value="anonymsms">AnonymSMS (High Trust)</option>
+                  <option value="receivesmscc">Receive-SMS.cc</option>
+                  <option value="freephonenum">FreePhoneNum (Open Pool)</option>
+                  <option value="smsonline">SMS-Online.co</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Country</span>
+                <select id="smsCountry" name="country">
+                  <option value="">Any Country</option>
+                  <option value="US">US (+1)</option>
+                  <option value="CA">CA (+1)</option>
+                  <option value="UK">UK (+44)</option>
+                  <option value="NL">NL (+31)</option>
+                  <option value="FI">FI (+358)</option>
+                  <option value="BE">BE (+32)</option>
+                  <option value="RO">RO (+40)</option>
+                  <option value="ES">ES (+34)</option>
+                  <option value="DE">DE (+49)</option>
+                  <option value="FR">FR (+33)</option>
+                  <option value="SE">SE (+46)</option>
+                  <option value="AU">AU (+61)</option>
+                  <option value="PL">PL (+48)</option>
+                  <option value="HK">HK (+852)</option>
+                  <option value="MY">MY (+60)</option>
+                  <option value="PH">PH (+63)</option>
+                  <option value="ID">ID (+62)</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Label (optional)</span>
+              <input id="smsLabel" name="label" type="text" placeholder="e.g. Phone OTP QA" autocomplete="off" />
+            </label>
+
+            <div class="mint-grid">
+              <button id="btnClaimSms" type="submit" class="btn btn-violet">
+                Claim Free Number
+              </button>
+              <button id="btnBrowseCatalog" type="button" class="btn btn-secondary" aria-haspopup="dialog" aria-controls="catalogBackdrop" aria-expanded="false">
+                Browse Catalog
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="inbox-list-header">
+          <span>Active Pairs &amp; Channels</span>
+          <span id="channelCountBadge" class="badge" aria-live="polite">0</span>
+        </div>
+
+        <div id="channelList" class="inbox-list"></div>
+
+        <!-- Unified Provider Health Dock -->
+        <section class="provider-health-dock">
+          <div class="section-head">
+            <h3>Providers Health</h3>
+            <button id="btnCheckProviders" class="btn btn-xs btn-ghost" type="button">Check All</button>
+          </div>
+          <div id="providerHealthList" class="provider-health-list"></div>
+        </section>
+      </aside>
+
+      <!-- Column 2: Active Pair Strip, Spotlight & Message Feed -->
+      <section class="pane pane-feed" aria-label="Unified OTP and Message Feed">
+        <div id="activePairBanner" class="active-pair-banner hidden"></div>
+
+        <div id="spotlightBar" class="spotlight-bar empty" role="region" aria-label="Latest OTP and Action Link Spotlight">
+          <div class="spotlight-empty-text">
+            <span class="pulse-dot muted" aria-hidden="true"></span>
+            <span>Waiting for incoming Email or SMS OTP codes...</span>
+          </div>
+        </div>
+
+        <div class="feed-toolbar">
+          <div class="feed-search-row">
+            <div class="search-wrap">
+              <input id="searchInput" type="search" aria-label="Search messages by sender, subject, body, or OTP" placeholder="Search sender, subject, body, or OTP... (/)" autocomplete="off" />
+            </div>
+            <button id="btnMarkAllRead" class="btn btn-xs btn-secondary" type="button" title="Mark all unread Email and SMS messages as read">Mark Read</button>
+          </div>
+          <div class="filter-chips" role="group" aria-label="Message filters">
+            <button class="chip active" data-filter="all" type="button" aria-pressed="true">All</button>
+            <button class="chip" data-filter="otp" type="button" aria-pressed="false">OTP Only</button>
+            <button class="chip" data-filter="link" type="button" aria-pressed="false">Links Only</button>
+            <button class="chip" data-filter="unread" type="button" aria-pressed="false">Unread</button>
+            <button id="chipHideWelcome" class="chip toggle" type="button" aria-pressed="false" title="Toggle Guerrilla Mail welcome emails">Hide Welcome</button>
+            <button id="chipHideHistory" class="chip toggle" type="button" aria-pressed="false" title="Hide pre-claim public SMS history">Hide SMS History</button>
+          </div>
+        </div>
+
+        <div id="messageList" class="message-list"></div>
+      </section>
+
+      <!-- Column 3: Unified Reader (Email or SMS) -->
+      <section class="pane pane-reader" aria-label="Message Reader">
+        <div id="readerEmpty" class="reader-empty" aria-hidden="false">
+          <div class="reader-empty-card">
+            <div class="empty-icon" aria-hidden="true">✉ / 💬</div>
+            <h3>Ready to capture emails &amp; SMS OTPs</h3>
+            <p>Mint a paired Mail + Free SMS identity on the left (or click + Quick Pair) to stream verification links and OTP codes in your isolated browser session.</p>
+            <div class="shortcut-grid">
+              <div><kbd>P</kbd> Mint Mail+SMS Pair</div>
+              <div><kbd>W</kbd> Turbo OTP Wait Radar</div>
+              <div><kbd>Ctrl+K</kbd> Command Palette</div>
+              <div><kbd>J</kbd> / <kbd>K</kbd> Next / Prev Msg</div>
+              <div><kbd>C</kbd> Copy active address</div>
+              <div><kbd>O</kbd> Copy latest OTP</div>
+              <div><kbd>R</kbd> Poll active channel</div>
+              <div><kbd>?</kbd> All shortcuts</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Email Reader -->
+        <div id="readerEmailContent" class="reader-content hidden" aria-hidden="true">
+          <div class="reader-header">
+            <div class="reader-title-row">
+              <h2 id="readerSubject"></h2>
+              <div class="reader-actions">
+                <button id="btnDownloadEml" class="btn btn-xs btn-secondary" type="button" title="Download RFC 5322 raw .eml file">.eml</button>
+                <button id="btnToggleRead" class="btn btn-xs btn-secondary" type="button">Mark Unread</button>
+                <button id="btnDeleteMessage" class="btn btn-xs btn-danger" type="button">Delete</button>
+              </div>
+            </div>
+            <div class="reader-meta">
+              <div><span class="meta-label">From:</span> <span id="readerFrom" class="mono"></span></div>
+              <div><span class="meta-label">To:</span> <span id="readerTo" class="mono"></span></div>
+              <div><span class="meta-label">Received:</span> <span id="readerDate"></span></div>
+              <div id="readerProviderChip" class="provider-pill"></div>
+              <span id="readerServiceChip" class="service-brand-pill hidden"></span>
+              <span id="readerShieldPill" class="shield-pill">🛡 HTML Sanitized</span>
+            </div>
+          </div>
+
+          <div id="artifactsPanel" class="artifacts-panel hidden"></div>
+
+          <div class="reader-tabs-bar">
+            <div class="reader-tabs" role="tablist" aria-label="Email view format">
+              <button id="tabMailHtml" class="tab-btn active" data-tab="html" type="button" role="tab" aria-selected="true" aria-controls="readerIframe">Rendered HTML</button>
+              <button id="tabMailText" class="tab-btn" data-tab="text" type="button" role="tab" aria-selected="false" aria-controls="readerText">Plain Text</button>
+              <button id="tabMailJson" class="tab-btn" data-tab="json" type="button" role="tab" aria-selected="false" aria-controls="readerJson">Extracted JSON</button>
+            </div>
+            <div class="snippet-tabs">
+              <button id="btnLoadRemoteImages" class="btn btn-xs btn-secondary hidden" type="button" aria-pressed="false" title="Allow external images to load for this email">
+                Load Remote Images
+              </button>
+              <button id="btnPaperToggle" class="btn btn-xs btn-ghost" type="button" aria-pressed="false" title="Toggle light/dark paper for HTML email">
+                Light Paper
+              </button>
+            </div>
+          </div>
+
+          <div class="reader-body">
+            <iframe
+              id="readerIframe"
+              class="email-frame"
+              sandbox="allow-popups allow-popups-to-escape-sandbox"
+              referrerpolicy="no-referrer"
+              title="Sanitized HTML email preview"
+              role="tabpanel"
+              aria-labelledby="tabMailHtml"
+              aria-hidden="false"
+            ></iframe>
+            <pre id="readerText" class="reader-pre hidden" role="tabpanel" aria-labelledby="tabMailText" aria-hidden="true"></pre>
+            <pre id="readerJson" class="reader-pre json-pre hidden" role="tabpanel" aria-labelledby="tabMailJson" aria-hidden="true"></pre>
+          </div>
+        </div>
+
+        <!-- SMS Reader -->
+        <div id="readerSmsContent" class="reader-content hidden" aria-hidden="true">
+          <div class="reader-header">
+            <div class="reader-title-row">
+              <div class="sms-title-wrap">
+                <span class="channel-badge sms">SMS</span>
+                <h2 id="smsReaderSender"></h2>
+              </div>
+              <div class="reader-actions">
+                <button id="btnSmsToggleRead" class="btn btn-xs btn-secondary" type="button">Mark Unread</button>
+                <button id="btnSmsDelete" class="btn btn-xs btn-danger" type="button">Delete</button>
+              </div>
+            </div>
+            <div class="reader-meta">
+              <div class="sms-to-wrap">
+                <span class="meta-label">To:</span>
+                <span id="smsReaderTo" class="mono"></span>
+                <button id="btnSmsReaderCopyNum" class="mini-btn" type="button">Copy</button>
+              </div>
+              <span id="smsReaderCountry" class="country-pill"></span>
+              <span id="smsReaderProvider" class="provider-pill"></span>
+              <span class="public-warn-pill" title="Free public inbox — anyone can view messages sent to this number">Public Shared Number</span>
+              <div><span class="meta-label">Received:</span> <span id="smsReaderDate"></span></div>
+            </div>
+          </div>
+
+          <div id="smsArtifactsPanel" class="artifacts-panel hidden"></div>
+
+          <div class="reader-tabs-bar">
+            <div class="reader-tabs" role="tablist" aria-label="SMS view format">
+              <button id="tabSmsText" class="tab-btn sms-tab-btn active" data-sms-tab="text" type="button" role="tab" aria-selected="true" aria-controls="smsBubbleWrap">SMS Text</button>
+              <button id="tabSmsJson" class="tab-btn sms-tab-btn" data-sms-tab="json" type="button" role="tab" aria-selected="false" aria-controls="smsReaderJson">Extracted JSON</button>
+            </div>
+            <button id="btnCopySmsBody" class="btn btn-xs btn-secondary" type="button">Copy SMS Text</button>
+          </div>
+
+          <div class="reader-body">
+            <div id="smsBubbleWrap" class="sms-bubble-wrap" role="tabpanel" aria-labelledby="tabSmsText" aria-hidden="false">
+              <div class="sms-bubble" id="smsReaderBody"></div>
+            </div>
+            <pre id="smsReaderJson" class="reader-pre json-pre hidden" role="tabpanel" aria-labelledby="tabSmsJson" aria-hidden="true"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Free SMS Catalog Browser Modal -->
+  <div id="catalogBackdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="catalogTitle">
+      <div class="drawer-header">
+        <div>
+          <h2 id="catalogTitle">100% Free Public SMS Number Catalog</h2>
+          <p class="muted-sub">Pick any live virtual number across 7 open providers — showing trust tier and when each number entered service.</p>
+        </div>
+        <button id="btnCloseCatalog" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <div class="catalog-toolbar">
+        <input id="catalogSearchInput" class="catalog-search-input" type="search" aria-label="Search numbers by digits, country, or provider" placeholder="Search +number, country, or provider..." autocomplete="off" />
+        <select id="catalogProviderFilter" aria-label="Filter by provider">
+          <option value="auto">All Providers</option>
+          <option value="receivesmsco">ReceiveSMS.co (High Trust)</option>
+          <option value="mytempsms">MyTempSMS (High Trust)</option>
+          <option value="receivesmsfree">Receive-SMS-Free (High Trust)</option>
+          <option value="anonymsms">AnonymSMS (High Trust)</option>
+          <option value="receivesmscc">Receive-SMS.cc</option>
+          <option value="freephonenum">FreePhoneNum (Open Pool)</option>
+          <option value="smsonline">SMS-Online.co</option>
+        </select>
+        <select id="catalogCountryFilter" aria-label="Filter by country">
+          <option value="">All Countries</option>
+          <option value="US">US (+1)</option>
+          <option value="CA">CA (+1)</option>
+          <option value="UK">UK (+44)</option>
+          <option value="NL">NL (+31)</option>
+          <option value="FI">FI (+358)</option>
+          <option value="BE">BE (+32)</option>
+          <option value="RO">RO (+40)</option>
+          <option value="ES">ES (+34)</option>
+          <option value="DE">DE (+49)</option>
+          <option value="FR">FR (+33)</option>
+          <option value="SE">SE (+46)</option>
+          <option value="AU">AU (+61)</option>
+          <option value="PL">PL (+48)</option>
+          <option value="HK">HK (+852)</option>
+          <option value="MY">MY (+60)</option>
+          <option value="PH">PH (+63)</option>
+          <option value="ID">ID (+62)</option>
+        </select>
+        <select id="catalogSortFilter" aria-label="Sort catalog numbers">
+          <option value="newest">Newest in Service</option>
+          <option value="trust">Highest Trust Score</option>
+          <option value="active">Latest SMS Activity</option>
+          <option value="country">By Country</option>
+        </select>
+        <button id="catalogFreshOnly" class="chip toggle" type="button" aria-pressed="false" title="Only numbers put into service within 7 days or marked new">Fresh &lt;7d</button>
+        <button id="btnRefreshCatalog" class="btn btn-secondary btn-sm" type="button">Refresh Live List</button>
+      </div>
+      <div id="catalogSummary" class="catalog-summary" aria-live="polite"></div>
+      <div id="catalogList" class="catalog-list"></div>
+    </div>
+  </div>
+
+  <!-- Automation & REST API Drawer -->
+  <aside id="apiDrawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="apiDrawerTitle" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 id="apiDrawerTitle">Automation API &amp; Extractor Lab</h2>
+        <p class="muted-sub">Use these live endpoints in scripts, Playwright/Puppeteer tests, or CLI workflows.</p>
+      </div>
+      <button id="btnCloseDrawer" class="btn btn-ghost btn-sm" type="button">Close (Esc)</button>
+    </div>
+
+    <div class="drawer-body">
+      <section class="drawer-section">
+        <div class="section-head">
+          <div class="snippet-tabs" role="group" aria-label="Snippet topic">
+            <button class="chip active" data-topic="pair" type="button" aria-pressed="true">Pair Both</button>
+            <button class="chip" data-topic="mail" type="button" aria-pressed="false">Mail</button>
+            <button class="chip" data-topic="sms" type="button" aria-pressed="false">Free SMS</button>
+          </div>
+          <div class="snippet-tabs" role="group" aria-label="Snippet language">
+            <button class="chip active" data-lang="curl" type="button" aria-pressed="true">curl</button>
+            <button class="chip" data-lang="powershell" type="button" aria-pressed="false">PowerShell</button>
+            <button class="chip" data-lang="node" type="button" aria-pressed="false">Node.js</button>
+            <button class="chip" data-lang="python" type="button" aria-pressed="false">Python</button>
+            <button class="chip" data-lang="playwright" type="button" aria-pressed="false">Playwright</button>
+          </div>
+        </div>
+        <div class="code-box">
+          <button id="btnCopySnippet" class="btn btn-xs btn-secondary copy-code-btn" type="button">Copy</button>
+          <pre id="apiSnippetCode" class="code-pre"></pre>
+        </div>
+      </section>
+
+      <section class="drawer-section">
+        <div class="section-head">
+          <h3>OTP &amp; Link Extractor Tester</h3>
+          <button id="btnLoadSampleExtract" class="btn btn-xs btn-ghost" type="button">Load Sample</button>
+        </div>
+        <div class="extractor-form">
+          <input id="extractSubject" type="text" placeholder="Subject or Sender (optional)" />
+          <textarea id="extractBody" rows="4" placeholder="Paste raw email or SMS text/HTML here to test OTP, WebOTP, multilingual &amp; link extraction..."></textarea>
+          <button id="btnRunExtract" class="btn btn-primary btn-sm" type="button">Run Extractor</button>
+        </div>
+        <pre id="extractOutput" class="code-pre small hidden"></pre>
+      </section>
+
+      <section class="drawer-section">
+        <div class="section-head">
+          <h3>Session Portability &amp; Data Export</h3>
+        </div>
+        <div class="token-portability-box">
+          <div class="token-portability-row">
+            <code id="sessionTokenDisplay" class="token-preview">Loading session token...</code>
+            <div class="snippet-tabs">
+              <button id="btnRevealSessionToken" class="btn btn-xs btn-ghost" type="button">Reveal</button>
+              <button id="btnCopySessionToken" class="btn btn-xs btn-secondary" type="button">Copy Token</button>
+            </div>
+          </div>
+          <div class="token-portability-row">
+            <input id="importTokenInput" type="text" aria-label="Paste session token to restore" placeholder="Paste ses_... token to sync another client/browser" autocomplete="off" />
+            <button id="btnImportSessionToken" class="btn btn-xs btn-primary" type="button">Restore</button>
+          </div>
+          <div class="snippet-tabs">
+            <a class="btn btn-xs btn-secondary" href="/api/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI 3.1 Spec</a>
+            <a class="btn btn-xs btn-secondary" href="/api/export?format=json" download="otp-hub-session.json">Export Session JSON</a>
+            <a class="btn btn-xs btn-secondary" href="/api/export?format=csv" download="otp-hub-otps.csv">Export OTPs CSV</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="drawer-section">
+        <div class="section-head">
+          <h3>Live SSE Event Stream</h3>
+          <button id="btnClearLog" class="btn btn-xs btn-ghost" type="button">Clear</button>
+        </div>
+        <div id="sseEventLog" class="event-log"></div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Settings Modal -->
+  <div id="settingsBackdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="drawer-header">
+        <h2 id="settingsTitle">Hub Settings</h2>
+        <button id="btnCloseSettings" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <form id="settingsForm" class="settings-form">
+        <label class="field">
+          <span>Default Mail Provider</span>
+          <select id="setDefaultProvider" name="defaultProvider">
+            <option value="auto">Auto (High-Trust Pool)</option>
+            <option value="tempmail_io">Temp-Mail.io</option>
+            <option value="mailtm">Mail.tm</option>
+            <option value="tempmail_plus">TempMail.plus</option>
+            <option value="inboxes">Inboxes.com</option>
+            <option value="guerrillamail">Guerrilla Mail</option>
+            <option value="maildrop">Maildrop.cc</option>
+            <option value="tempmail_lol">TempMail.lol</option>
+          </select>
+        </label>
+
+        <div class="mint-grid">
+          <label class="field">
+            <span>Default Poll Interval</span>
+            <select id="setPollInterval" name="pollIntervalMs">
+              <option value="3000">3 seconds</option>
+              <option value="5000">5 seconds</option>
+              <option value="10000">10 seconds</option>
+              <option value="15000">15 seconds</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Default Mail TTL</span>
+            <select id="setDefaultTtl" name="defaultTtlMinutes">
+              <option value="15">15 minutes</option>
+              <option value="60">60 minutes</option>
+              <option value="360">6 hours</option>
+              <option value="1440">24 hours</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="toggle-row">
+          <input id="setHideWelcome" type="checkbox" name="hideWelcomeEmails" />
+          <span>Hide Guerrilla Mail welcome emails by default</span>
+        </label>
+
+        <label class="toggle-row">
+          <input id="setAutoCopyOtp" type="checkbox" name="autoCopyOtp" />
+          <span>Auto-copy newly extracted OTP codes to clipboard</span>
+        </label>
+
+        <label class="toggle-row">
+          <input id="setSound" type="checkbox" name="soundOnNewMail" />
+          <span>Play subtle chime when new email or SMS arrives</span>
+        </label>
+
+        <label class="toggle-row">
+          <input id="setBrowserNotify" type="checkbox" name="browserNotifications" />
+          <span>Desktop browser notifications on new OTP/message</span>
+        </label>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div id="cmdkBackdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card cmdk-card" role="dialog" aria-modal="true" aria-labelledby="cmdkTitle">
+      <div class="cmdk-header">
+        <h2 id="cmdkTitle" class="sr-only">Command Palette</h2>
+        <input id="cmdkInput" class="cmdk-input" type="search" placeholder="Search commands, pairs, emails, SMS numbers, or providers..." autocomplete="off" />
+        <button id="btnCloseCmdk" class="btn btn-ghost btn-xs" type="button">Esc</button>
+      </div>
+      <div id="cmdkList" class="cmdk-list" role="listbox" aria-label="Command palette results"></div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcutsBackdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+      <div class="drawer-header">
+        <h2 id="shortcutsTitle">Keyboard Shortcuts</h2>
+        <button id="btnCloseShortcuts" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <div class="shortcuts-body">
+        <div class="shortcut-grid">
+          <div><kbd>P</kbd> Mint Mail + Free SMS Pair</div>
+          <div><kbd>W</kbd> Start / Stop Turbo Wait Radar</div>
+          <div><kbd>Ctrl+K</kbd> Open Command Palette</div>
+          <div><kbd>N</kbd> Focus Mint / Claim input</div>
+          <div><kbd>J</kbd> Next message in feed</div>
+          <div><kbd>K</kbd> Previous message in feed</div>
+          <div><kbd>C</kbd> Copy active address / number</div>
+          <div><kbd>O</kbd> Copy latest extracted OTP</div>
+          <div><kbd>R</kbd> Poll active channel / feed</div>
+          <div><kbd>/</kbd> Focus message search</div>
+          <div><kbd>?</kbd> Open this reference</div>
+          <div><kbd>Esc</kbd> Close modals &amp; drawer</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
